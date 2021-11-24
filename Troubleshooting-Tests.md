@@ -16,10 +16,15 @@ For example, this ignores doctests and tests in any file below `.../taped/scrap/
 import os
 import pathlib
 
-def pytest_ignore_collect(path):
-    root_dir = pathlib.Path(__file__).parent.resolve()
-    scrap_dir = pathlib.PurePath(root_dir, 'taped', 'scrap')
-    return str(scrap_dir) in str(path)
+
+def pytest_ignore_collect(path, ignore=('scrap', 'examples')):
+    this_dir = pathlib.Path(__file__)
+    root_dir = this_dir.parent.resolve()
+    project_name = root_dir.name
+    ignore_dirs = [
+        pathlib.PurePath(root_dir, project_name, ignore_dir) for ignore_dir in ignore
+    ]
+    return any(str(ignore_dir) in str(path) for ignore_dir in ignore_dirs)
 ```
 
 # During CI, test fails because of a `ModuleNotFound` or `ImportError`
